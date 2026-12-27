@@ -30,7 +30,7 @@ Alle lokalen Konten teilen dieselben Arbeitsdaten. Auch Direktnachrichten sind i
 
 Für den lokalen Test verwenden wir eine zentrale SQLite-Datei. So können mehrere Browser denselben Stand lesen und der Start benötigt keine zusätzliche Datenbankinstallation. Ein reiner Browserspeicher würde die Browser voneinander trennen. Ein externer Dienst würde Einrichtung und Betrieb erfordern.
 
-Text und Verweise bilden eine gemeinsame Fassung. Bilder und Videos werden separat in derselben Datei abgelegt und zusammen mit dem Text gespeichert. Eine Datei darf höchstens 10 MB groß sein, pro Beitrag sind 20 MB neue Anhänge möglich. Die gesamte Übertragung ist auf 32 MB begrenzt.
+Text und Verweise bilden eine gemeinsame Fassung. Bilder und Videos werden separat in derselben Datei abgelegt und zusammen mit dem Text gespeichert. Eine Datei darf höchstens 10 MB groß sein, pro Beitrag sind 25 MB neue Anhänge möglich. Die gesamte Übertragung ist auf 40 MB begrenzt.
 
 Bei gleichzeitigen Änderungen kann auch die Bearbeitung verschiedener Aufgaben einen Versionskonflikt auslösen. Dann kannst du den ungespeicherten Stand als Datei herunterladen, neu laden und deine Änderungen anhand der Datei von Hand übertragen. Die Datei enthält den gesamten Textbestand und die noch ungespeicherten Bilder. Behandle sie als privat.
 

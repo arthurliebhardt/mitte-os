@@ -117,7 +117,7 @@ const beitraege = (() => {
       const bytes=new Uint8Array(roh.length)
       for (let i=0;i<roh.length;i++) bytes[i]=roh.charCodeAt(i)
       groesse+=bytes.length
-      if (!bytes.length || bytes.length>10*1024*1024 || groesse>20*1024*1024) throw new Error()
+      if (!bytes.length || bytes.length>10*1024*1024 || groesse>25*1024*1024) throw new Error()
       const datei=new Blob([bytes],{type:b.format})
       await bildPruefen(datei)
       neu.set(id,{id:neuId().replaceAll('-','').slice(0,16),datei})
@@ -270,8 +270,8 @@ const beitraege = (() => {
           }
           if (feld.form?.id==='fragen-editor') {
             const vorhanden=[...vorlaeufig].filter(([id])=>feld.value.includes('bild:'+id))
-            if (vorhanden.length>=20 || vorhanden.reduce((summe,[,bild])=>summe+bild.size,datei.size)>20*1024*1024) {
-              hinweis('Das Bild passt nicht mehr dazu. Pro Beitrag sind bis zu 20 neue Bilder mit zusammen 20 MB möglich.')
+            if (vorhanden.length>=20 || vorhanden.reduce((summe,[,bild])=>summe+bild.size,datei.size)>25*1024*1024) {
+              hinweis('Das Bild passt nicht mehr dazu. Pro Beitrag sind bis zu 20 neue Bilder mit zusammen 25 MB möglich.')
               continue
             }
           }
@@ -291,8 +291,8 @@ const beitraege = (() => {
           if (feld.hidden) umschalten(false)
           if (ticket) {
             const groesse=[...dateiliste.keys()].reduce((summe,key)=>summe+vorlaeufig.get(key).size,datei.size)
-            if (dateiliste.size>=20 || groesse>20*1024*1024) {
-              hinweis('Pro Beitrag sind höchstens 20 Dateien und insgesamt 20 MB möglich.')
+            if (dateiliste.size>=20 || groesse>25*1024*1024) {
+              hinweis('Pro Beitrag sind höchstens 20 Dateien und insgesamt 25 MB möglich.')
               continue
             }
             vorlaeufig.set(dateiId,datei)
@@ -404,10 +404,10 @@ const beitraege = (() => {
     feld.form?.addEventListener('submit',e => {
       const bilder=new Set([...volltext().matchAll(verweis)].map(treffer=>treffer[2]).filter(id=>vorlaeufig.has(id)))
       const groesse=[...bilder].reduce((summe,id)=>summe+vorlaeufig.get(id).size,0)
-      if (rahmen.ariaBusy!=='true' && groesse<=20*1024*1024 && bilder.size<=20) return
+      if (rahmen.ariaBusy!=='true' && groesse<=25*1024*1024 && bilder.size<=20) return
       e.preventDefault()
       e.stopImmediatePropagation()
-      hinweis(bilder.size>20?'Bitte füge höchstens 20 Dateien ein.':groesse>20*1024*1024?'Bitte füge höchstens 20 MB an Dateien auf einmal hinzu.':'Die Datei wird noch verarbeitet.')
+      hinweis(bilder.size>20?'Bitte füge höchstens 20 Dateien ein.':groesse>25*1024*1024?'Bitte füge höchstens 25 MB an Dateien auf einmal hinzu.':'Die Datei wird noch verarbeitet.')
     },true)
     anpassen()
   }

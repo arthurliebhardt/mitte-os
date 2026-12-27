@@ -216,7 +216,9 @@ async function eintragen(db,profil,aenderung,jetzt,stand,antwort) {
   const e=validieren(bereich,wert,alt,jetzt,profil)
   if (bereich==='fragen' && alt && (alt.titel!==e.titel || alt.grund!==e.grund)) {
     // Bei einer Namensänderung bleibt ausschließlich das ursprüngliche Konto berechtigt.
-    const autor=await db.query("SELECT 1 FROM mitte.eintrag WHERE bereich='fragen' AND id=$1 AND autor=$2",[e.id,profil.id])
+    // Beide Dienste teilen die Datenbank. Die Frage einer Abstimmung bleibt auch in älteren Oberflächen unverändert.
+    const autor=await db.query(`SELECT 1 FROM mitte.eintrag e WHERE bereich='fragen' AND id=$1
+      AND autor=$2 AND to_jsonb(e)->>'umfrage' IS NULL`,[e.id,profil.id])
     pruefe(autor.rowCount===1,403)
   }
   const zeiten=zeitVergeben(e,alt)
@@ -346,15 +348,15 @@ export async function profilSpeichern(pool,profil,aenderung,speicher) {
 export async function speichern(pool,profil,anfrage,speicher,versand) {
   const {aenderungen,ort,bilder}=paket.parse(anfrage)
   const hochgeladen=[]
-  let groesse=0,eingang=0
+  const eingang=bilder.reduce((summe,b)=>summe+Buffer.byteLength(b.inhalt,'base64'),0)
+  pruefe(eingang<=25*1024*1024,413)
+  let groesse=0
   try {
     // Beim Hochladen bleibt die Datenbank für andere Mitglieder frei.
     for (const bild of bilder) {
-      eingang+=Buffer.byteLength(bild.inhalt,'base64')
-      pruefe(eingang<=20*1024*1024,413)
       const b=await bildPruefen(bild,aenderungen)
       groesse+=b.puffer.length
-      pruefe(groesse<=20*1024*1024,413)
+      pruefe(groesse<=25*1024*1024,413)
       await speicher.schreiben(b)
       hochgeladen.push(b)
     }

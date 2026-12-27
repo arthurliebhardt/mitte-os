@@ -399,11 +399,12 @@ function frageVerbinden(form,entwurf) {
     if (entwurf.inhalt) return hinweis('Sichere oder verwirf zuerst den aktuellen Entwurf.')
     form.inert=true
     try {
-      if (datei.size>32*1024*1024) throw new Error()
+      if (datei.size>40*1024*1024) throw new Error()
       const {aenderungen,bilder}=JSON.parse(await datei.text())
       const teile=aenderungen.filter(e=>e.bereich==='fragen')
       if (teile.length!==1) throw new Error()
       const {wert,fassung,basis}=teile[0]
+      if (wert.umfrageEntwurf || wert.umfrage) return hinweis('Öffne diese Sicherung in der Version mit Umfragen.')
       if (alt?wert.id!==alt.id || !fassung:fassung!==0 || findeFrage(wert.id)) throw new Error()
       if (alt && basis!==entwurf.stand) return hinweis('Der Startbeitrag hat sich geändert. Vergleiche die Sicherung mit dem aktuellen Beitrag.')
       if (typeof wert.titel!=='string' || wert.titel.length>160 || typeof wert.grund!=='string' || wert.grund.length>100000 ||

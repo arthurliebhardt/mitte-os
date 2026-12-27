@@ -686,6 +686,26 @@ test('Verwaltung und Abschluss einer Frage prüfen die Rolle auch beim Speichern
   assert.equal((await schreiben(a,1,'fragen',{...f,verlauf:[...schliessen('Kai').verlauf,{zeit:3,person:'Kim',abgeschlossen:false}]},2)).status,200)
 })
 
+test('Über 24 MB neue Bilder passen in eine Diskussion, über 25 MB bleiben ohne Eintrag',async t=>{
+  const {b,dateien}=await starten(t)
+  // Unkomprimierte Testbilder werden beim Senden als Text um rund ein Drittel größer.
+  const png=height=>sharp({create:{width:2048,height,channels:3,background:'blue'}}).png({compressionLevel:0}).toBuffer()
+  const gross=await png(1400),klein=await png(128)
+  const mb=1024*1024
+  assert.ok(3*gross.length>24*mb && 3*gross.length<25*mb && 3*gross.length+klein.length>25*mb)
+  const bilder=[gross,gross,gross,klein].map((p,i)=>({
+    id:String(i+1).padStart(16,'0'),format:'image/png',inhalt:p.toString('base64')
+  }))
+  const id=randomUUID(),vorher=dateien.size
+  const senden=paket=>schreiben(b,2,'fragen',{id,titel:'Bildvergleich',person:'Kai',zeit:1,projekt:'',entwurf:'',
+    grund:paket.map(b=>'![Beispiel](bild:'+b.id+')').join('\n'),verlauf:[],beitraege:[]},0,paket)
+  assert.equal((await senden(bilder)).status,413)
+  assert.equal(dateien.size,vorher)
+  assert.equal((await lesen(b)).daten.fragen.some(f=>f.id===id),false)
+  assert.equal((await senden(bilder.slice(0,3))).status,200)
+  assert.equal(dateien.size,vorher+3)
+})
+
 test('Startbeitrag behält Kennzeichnung und Zeit bei Antworten aus einer älteren App',async t=>{
   const {a,b,c}=await starten(t)
   const f={id:randomUUID(),titel:'Erster Stand',person:'Kai',zeit:1,grund:'Text',projekt:'',entwurf:'',verlauf:[],beitraege:[]}
