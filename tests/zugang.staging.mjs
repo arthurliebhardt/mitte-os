@@ -686,6 +686,26 @@ test('Verwaltung und Abschluss einer Frage prüfen die Rolle auch beim Speichern
   assert.equal((await schreiben(a,1,'fragen',{...f,verlauf:[...schliessen('Kai').verlauf,{zeit:3,person:'Kim',abgeschlossen:false}]},2)).status,200)
 })
 
+test('Startbeitrag behält Kennzeichnung und Zeit bei Antworten aus einer älteren App',async t=>{
+  const {a,b,c}=await starten(t)
+  const f={id:randomUUID(),titel:'Erster Stand',person:'Kai',zeit:1,grund:'Text',projekt:'',entwurf:'',verlauf:[],beitraege:[]}
+  assert.equal((await schreiben(b,2,'fragen',f)).status,200)
+  const neu={...f,titel:'Korrigiert',grund:'Besserer Text',bearbeitet:true}
+  assert.equal((await schreiben(a,1,'fragen',neu,1)).status,403)
+  assert.equal((await schreiben(b,2,'fragen',neu,1)).status,200)
+  assert.equal((await schreiben(b,2,'fragen',{...neu,grund:'Konflikt'},1)).status,409)
+  assert.deepEqual((await lesen(c)).daten.fragen[0],neu)
+  const {bearbeitet,...alt}=neu
+  const antwort={person:'Lea',inhalt:'Passt',anzahl:0,zustimmung:[],zeit:3}
+  assert.equal((await schreiben(c,3,'fragen',{...alt,beitraege:[antwort]},2)).status,200)
+  const stand=(await lesen(b)).daten.fragen[0]
+  assert.equal(stand.bearbeitet,true)
+  assert.equal(stand.beitraege[0].inhalt,'Passt')
+  const zu={...stand,verlauf:[{person:'Kai',zeit:4,abgeschlossen:true}]}
+  assert.equal((await schreiben(b,2,'fragen',zu,3)).status,200)
+  assert.equal((await schreiben(b,2,'fragen',{...zu,grund:'Zu spät'},4)).status,403)
+})
+
 test('Nur eine zugewiesene Aufgabe darf in Arbeit sein',async t=>{
   const {a,b}=await starten(t)
   const neu={...aufgabe(),status:'arbeit',person:''}
