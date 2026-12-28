@@ -475,6 +475,7 @@ function zeichnen(abgleich=false) {
   document.body.classList.toggle('gast',!angemeldet())
   if (angemeldet()) leiste()
   else {
+    glocke.schliessen()
     $('#navigation').replaceChildren()
     $('header').replaceChildren()
   }
@@ -517,6 +518,7 @@ function wechselSeite(zurueck=false) {
     if (raum) history.replaceState(null,'','/os/'+raum.ziel+location.search)
   }
   befehlspalette.schliessen()
+  glocke.schliessen()
   // Alte Direktlinks öffnen die Palette über der Aufgabenliste.
   const suchlink=weg()==='suche'
   if (suchlink) history.replaceState(null,'','/os/aufgaben')
@@ -543,6 +545,7 @@ function wechselSeite(zurueck=false) {
     }
   }
   zielGelesen()
+  systemhinweise.abgleichen(gemeinsam.lesestand())
   if (suchlink && angemeldet()) befehlspalette.umschalten()
 }
 let markierungTimer
@@ -720,6 +723,7 @@ document.addEventListener('click',e=>{
       break
     }
     case 'post-lesen': void persoenlichSpeichern({art:'post',nummern:neuePost().map(h=>h.id)}); break
+    case 'post-alle': navigieren('start'); $('.eingang')?.scrollIntoView(); break
     case 'info': navigieren('info'); break
     case 'release': releaseDialog(wert); break
     case 'app-laden': appLaden(); break
@@ -815,19 +819,25 @@ function uebernehmen(stand,konto) {
   aufgaben=daten.aufgaben
   fragen=daten.fragen
   // Ein Abgleich darf eine laufende Wiedergabe im Changelog nicht unterbrechen.
-  if (seite==='neuigkeiten' && angemeldet() && $('.versionsliste iframe')) return leiste()
+  if (seite==='neuigkeiten' && angemeldet() && $('.versionsliste iframe')) {
+    leiste()
+    systemhinweise.abgleichen(gemeinsam.lesestand())
+    return
+  }
   zeichnen(true)
+  systemhinweise.abgleichen(gemeinsam.lesestand())
   if (details) {
     const neu=$('.gruppenmitglieder, .mithelfenhinweis')
     if (neu) neu.open=details.open
   }
   if (feld && !fokus.isConnected && ['TEXTAREA','INPUT','SELECT'].includes(fokus.tagName)) {
     // Bei mehreren gleichnamigen Feldern die konkrete Option wieder fokussieren.
-    const eingabe=fokus.name?$('#'+feld)?.elements.namedItem(fokus.id||fokus.name):$('#'+feld+' textarea')
+    const eingabe=fokus.dataset.mail?$(`#${feld} [data-mail="${fokus.dataset.mail}"]`):
+      fokus.id||fokus.name?$('#'+feld)?.elements.namedItem(fokus.id||fokus.name):$('#'+feld+' textarea')
     if (fokus.type==='checkbox' && eingabe && !eingabe.focus) {
       Array.from(eingabe).find(f=>f.value===fokus.value)?.focus({preventScroll:true})
     } else eingabe?.focus({preventScroll:true})
-    if (position!=null && eingabe) {
+    if (position!=null && eingabe && !['checkbox','radio'].includes(eingabe.type)) {
       eingabe.setSelectionRange(position,ende,richtung)
       if (eingabe.editor && !eingabe.editor.ansicht.hidden) {
         eingabe.editor.fokus({preventScroll:true})
