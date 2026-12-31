@@ -66,6 +66,12 @@ const beitraege = (() => {
     const lesbar=inhalt.replace(/^\uFEFF/,'').replace(/^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?=\r?\n|$)/,(_t,angaben)=>'~~~~yaml\n'+angaben+'\n~~~~')
     return `<div class="lesefassung">${markdown.render(lesbar,{ausDatei:true})}</div>`
   }
+  // Agenten nennen oft Dateien wie README.md. Ohne Protokoll wird daraus kein Link auf eine fremde Domain.
+  function agentenLesen(inhalt) {
+    links.set({fuzzyLink:false})
+    try { return `<div class="lesefassung">${markdown.render(inhalt,{ausDatei:true})}</div>` }
+    finally { links.set({fuzzyLink:true}) }
+  }
   // In reinen Textfeldern nur die Webadressen verlinken und den übrigen Text unverändert anzeigen.
   function mitLinks(inhalt='') {
     let html='', anfang=0
@@ -546,5 +552,5 @@ const beitraege = (() => {
     bilderAnzeigen()
   }
   const hatEntwurf=()=>umfrageanhaenge.hatEntwurf() || korrekturen.size>0 || vorlaeufig.size>0
-  return {hatEntwurf,lesen,beschreibung,dateiLesen,mitLinks,kurz,editor,nachher,bildpaket,verwendet,bestaetigen,entwurfLaden,korrektur,bearbeiten,beenden,speichern,loeschen}
+  return {hatEntwurf,lesen,beschreibung,dateiLesen,agentenLesen,mitLinks,kurz,editor,nachher,bildpaket,verwendet,bestaetigen,entwurfLaden,korrektur,bearbeiten,beenden,speichern,loeschen}
 })()
