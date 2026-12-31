@@ -15,14 +15,16 @@ import { boatZugang } from '../apps/api/boat-zugang.mjs'
 import auftragswunsch from '../apps/web/auftragswunsch.js'
 
 test('Nur eine neue, direkte Anrede startet einen Auftrag. Der Text ist frei.',()=>{
-  const {anrede,aufgabe}=auftragswunsch
+  const {anrede,marke,aufgabe}=auftragswunsch
   assert.deepEqual(anrede('@ mitte'),{agent:undefined,anweisung:''})
   assert.deepEqual(anrede('  @Mitte Claude Code: Schreibe die Einladung.'),{agent:'claude',anweisung:'Schreibe die Einladung.'})
   assert.deepEqual(anrede('@mitte erstelle einen Prototyp'),{agent:undefined,anweisung:'erstelle einen Prototyp'})
   assert.equal(anrede('@mitte pi\nPrüfe die Suche').agent,'pi')
   assert.equal(auftragswunsch.standard,'claude')
   for (const wert of ['','@mitte.de','hallo@mitte.de','Das Beispiel @mitte','> @mitte','[@mitte](/os/mitglieder/1)','`@mitte`','@mitteilung','@mittest','@mitte-x','    @mitte','\t@mitte',false])
-    assert.equal(anrede(wert),null)
+    assert.deepEqual([anrede(wert),marke(wert)],[null,null])
+  assert.deepEqual(marke('@mitte codex Teste'),{von:0,bis:6})
+  assert.deepEqual(marke('\n @ Mitte: Teste'),{von:2,bis:9})
   assert.equal(aufgabe({titel:'@mitte Ein Test',inhalt:'Neu'},{titel:'@mitte Ein Test',inhalt:'Alt'}),null)
   assert.equal(aufgabe({titel:'Test',inhalt:'@mitte codex'},{titel:'Test',inhalt:'Alt'}).agent,'codex')
 })

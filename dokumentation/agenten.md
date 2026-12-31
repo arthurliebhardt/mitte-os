@@ -4,7 +4,7 @@ Du kannst eine Aufgabe im Browser von Claude Code, Codex oder Pi bearbeiten lass
 
 ## Einen Auftrag senden
 
-1. Öffne eine Aufgabe. Schreibe `@mitte` ganz an den Anfang deines Kommentars. Bei einer neuen Aufgabe kannst du auch den Titel oder die Beschreibung so beginnen.
+1. Öffne eine Aufgabe. Schreibe `@mitte` ganz an den Anfang deines Kommentars. Die Anrede erscheint dann mit der MITTE-Flagge, im Textfeld und später im Kommentar. Bei einer neuen Aufgabe kannst du auch den Titel oder die Beschreibung so beginnen.
 2. Ohne weitere Angabe übernimmt Claude Code. Mit `@mitte codex` oder `@mitte pi` wählst du einen anderen Agenten. Die Schreibweise `@ mitte` funktioniert ebenfalls.
 3. Fehlt die Verbindung zu deinem persönlichen Boat-Konto, erscheint über dem Textfeld **Boat verbinden**. Dort steht auch, wer welche Texte erhält und welche Kosten entstehen. Mit bestehender Verbindung startet der Auftrag direkt mit dem Senden. Prüfe in Boat, für welches Konto und welche Umgebung du den Zugriff erlaubst.
 4. Prüfe den Titel, die Beschreibung und deine Anweisung. Teile nur Texte, die du an Boat und den Modellanbieter weitergeben darfst. Lass Zugangsdaten, personenbezogene Angaben und vertrauliche Informationen weg.

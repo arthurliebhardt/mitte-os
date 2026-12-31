@@ -277,10 +277,11 @@ const agenten=(()=>{
     const f=fenster={kommentar,form,feld,alt,konto:profil().id,abbruch:new AbortController(),ergebnisse:new Map(),orte:alle('[data-auftraege]')}
     form.addEventListener('input',()=>vorschau(f),{signal:f.abbruch.signal})
     window.addEventListener('focus',()=>{ if (f.wunsch || f.stand) aktualisieren(f) },{signal:f.abbruch.signal})
-    // Ein Datenabgleich zeichnet die Seite neu. Bis zur nächsten Antwort gilt der bekannte Stand, damit Senden möglich bleibt.
+    // Ein Datenabgleich zeichnet die Seite neu. Bis zur nächsten Antwort gilt der bekannte Stand, damit Karten stehen und Senden möglich bleiben.
     if (bisher?.stand && bisher.kommentar===kommentar && bisher.alt?.id===alt?.id && bisher.konto===f.konto) {
       f.stand=bisher.stand
       verbindung(f)
+      zeigen(f,f.stand.auftraege)
     } else vorschau(f)
     if (kommentar && (aufgabe(alt) || alt.kommentare.some(k=>!k.geloescht && anrede(k.inhalt)))) aktualisieren(f)
   }

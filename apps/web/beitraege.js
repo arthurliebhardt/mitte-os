@@ -52,8 +52,18 @@ const beitraege = (() => {
   })
   markdown.renderer.rules.link_open = (teile, i, optionen, umgebung, renderer) =>
     renderer.renderToken(teile, i, optionen)+(teile[i].meta ? icon(teile[i].meta, 16) : '')
+  // In Aufgaben erscheint die Anrede am Anfang wie im Vorschlag beim Schreiben.
+  markdown.core.ruler.push('auftragsmarke', ({src,env,tokens,Token}) => {
+    if (!env?.auftrag || !auftragswunsch.marke(src)) return
+    const teile = tokens.find(t => t.type==='inline')?.children
+    const anrede = teile?.[0]?.type==='text' && /^@[\t ]*mitte/i.exec(teile[0].content)?.[0]
+    if (!anrede) return
+    teile[0].content = teile[0].content.slice(anrede.length)
+    teile.unshift(new Token('auftragsmarke','',0))
+  })
+  markdown.renderer.rules.auftragsmarke = () => '<span class="auftragsmarke">@mitte</span>'
   function lesen(inhalt='') {
-    return `<div class="lesefassung">${markdown.render(inhalt)}</div>`
+    return `<div class="lesefassung">${markdown.render(inhalt,{auftrag:seite==='aufgabe'})}</div>`
   }
   // Projektziele und Begründungen wurden früher als Klartext gespeichert.
   // Eine alleinstehende Linkdefinition würde in Markdown vollständig verschwinden.
